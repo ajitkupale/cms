@@ -13,10 +13,10 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
-  AlertCircle,
   Upload,
 } from "lucide-react";
 import { useAuthStore } from "../store/auth.store";
+import { uploadApi } from "../api/client";
 import toast from "react-hot-toast";
 
 // ── Navigation Config ─────────────────────────────────────────────
@@ -736,8 +736,6 @@ export function ImageUploadField({
   folder: string;
   onChange: (url: string, key: string) => void;
 }) {
-  const { uploadApi } = require("../api/client");
-
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
