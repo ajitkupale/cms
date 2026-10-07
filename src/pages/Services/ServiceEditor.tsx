@@ -52,19 +52,38 @@ export function ServiceEditor() {
   const set = (key: string, value: unknown) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const handleTitleChange = (v: string) => {
-    set("title", v);
-    if (!slugLocked) set("slug", slugify(v));
+    setForm((prev) => ({
+      ...prev,
+      title: v,
+      slug: slugLocked ? prev.slug : slugify(v),
+      metaTitle: !prev.metaTitle || prev.metaTitle === prev.title ? v.slice(0, 70) : prev.metaTitle,
+    }));
+  };
+
+  const handleShortDescChange = (v: string) => {
+    setForm((prev) => ({
+      ...prev,
+      shortDesc: v,
+      metaDesc: !prev.metaDesc || prev.metaDesc === prev.shortDesc ? v.slice(0, 160) : prev.metaDesc,
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    const metaTitle = form.metaTitle.trim() || form.title.trim().slice(0, 70);
+    const metaDesc = form.metaDesc.trim() || (form.shortDesc || form.fullDesc || form.title).trim().slice(0, 160);
+    const payload = {
+      ...form,
+      metaTitle,
+      metaDesc,
+    };
     try {
       if (isNew) {
-        await servicesApi.create(form);
+        await servicesApi.create(payload);
         toast.success("Service created!");
       } else {
-        await servicesApi.update(id!, form);
+        await servicesApi.update(id!, payload);
         toast.success("Service updated!");
       }
       navigate("/services");
@@ -128,7 +147,7 @@ export function ServiceEditor() {
               <Textarea
                 label="Short Description"
                 value={form.shortDesc}
-                onChange={(e) => set("shortDesc", e.target.value)}
+                onChange={(e) => handleShortDescChange(e.target.value)}
                 placeholder="1-2 sentence summary shown in cards"
                 rows={2}
                 required

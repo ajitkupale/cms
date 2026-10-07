@@ -46,9 +46,12 @@ export function ArticleEditor() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    const metaTitle = form.metaTitle.trim() || (form.title || form.term).trim().slice(0, 70);
+    const metaDesc = form.metaDesc.trim() || (form.intro || form.definition || form.title || form.term).trim().slice(0, 160);
+    const payload = { ...form, metaTitle, metaDesc };
     try {
-      if (isNew) { await healthGuideApi.create(form); toast.success("Article created!"); }
-      else { await healthGuideApi.update(id!, form); toast.success("Updated!"); }
+      if (isNew) { await healthGuideApi.create(payload); toast.success("Article created!"); }
+      else { await healthGuideApi.update(id!, payload); toast.success("Updated!"); }
       navigate("/health-guide");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Save failed");

@@ -21,7 +21,13 @@ export function Login() {
       toast.success("Welcome back!");
       navigate("/");
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Login failed");
+      if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
+        toast.error("Request timed out. Server is taking too long to respond.");
+      } else if (err.code === "ERR_NETWORK" || !err.response) {
+        toast.error("Cannot connect to server. Check if backend is running.");
+      } else {
+        toast.error(err.response?.data?.message || "Login failed");
+      }
     } finally {
       setLoading(false);
     }

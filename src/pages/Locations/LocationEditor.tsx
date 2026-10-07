@@ -27,9 +27,12 @@ export function LocationEditor() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    const metaTitle = form.metaTitle.trim() || `${form.service} in ${form.area}, ${form.city}`.slice(0, 70);
+    const metaDesc = form.metaDesc.trim() || (form.intro || `Find specialist ${form.service} care in ${form.area}, ${form.city}`).slice(0, 160);
+    const payload = { ...form, metaTitle, metaDesc };
     try {
-      if (isNew) { await locationsApi.create(form); toast.success("Page created!"); }
-      else { await locationsApi.update(id!, form); toast.success("Updated!"); }
+      if (isNew) { await locationsApi.create(payload); toast.success("Page created!"); }
+      else { await locationsApi.update(id!, payload); toast.success("Updated!"); }
       navigate("/locations");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Save failed");
